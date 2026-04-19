@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoachIA — Ton coach de projet personnel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --bg2: #13131a;
+  --bg3: #1a1a24;
+  --gold: #f0c040;
+  --gold2: #f5d060;
+  --green: #4ade80;
+  --text: #f0ece4;
+  --t2: #9990a8;
+  --t3: #555060;
+  --b1: rgba(255,255,255,.06);
+  --b2: rgba(240,192,64,.15);
+  --serif: 'Syne', sans-serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.7; min-height: 100vh; overflow-x: hidden; }
+.bg-grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(240,192,64,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(240,192,64,.03) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; z-index: 0; }
+.bg-orb { position: fixed; top: -20%; right: -10%; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(240,192,64,.06) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+.app { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+.header { text-align: center; margin-bottom: 52px; animation: fadeUp .8s both; }
+.header-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(240,192,64,.1); border: 1px solid var(--b2); border-radius: 20px; padding: 6px 16px; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
+.header-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.header h1 { font-family: var(--serif); font-size: clamp(32px, 6vw, 54px); font-weight: 800; line-height: 1.05; letter-spacing: -1px; margin-bottom: 16px; }
+.header h1 span { background: linear-gradient(135deg, var(--gold2), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.header p { font-size: 17px; color: var(--t2); max-width: 480px; margin: 0 auto; line-height: 1.8; }
+.header-by { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--t3); }
+.header-by strong { color: var(--gold); font-weight: 600; }
+.chat-wrap { background: var(--bg2); border: 1px solid var(--b1); border-radius: 16px; overflow: hidden; animation: fadeUp .8s .2s both; }
+.chat-top { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--b1); background: var(--bg3); }
+.chat-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #e8a820); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.chat-name { font-size: 14px; font-weight: 600; font-family: var(--serif); }
+.chat-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.chat-messages { padding: 24px 20px; min-height: 420px; max-height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+.chat-messages::-webkit-scrollbar { width: 3px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--t3); }
+.msg { display: flex; gap: 10px; animation: fadeUp .4s both; }
+.msg.user { flex-direction: row-reverse; }
+.msg-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+.msg.bot .msg-avatar { background: linear-gradient(135deg, var(--gold), #e8a820); }
+.msg.user .msg-avatar { background: var(--bg3); border: 1px solid var(--b1); }
+.msg-bubble { max-width: 78%; padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.75; }
+.msg.bot .msg-bubble { background: var(--bg3); border: 1px solid var(--b1); border-radius: 4px 12px 12px 12px; }
+.msg.user .msg-bubble { background: rgba(240,192,64,.12); border: 1px solid var(--b2); border-radius: 12px 4px 12px 12px; }
+.msg-bubble strong { color: var(--gold); font-weight: 600; }
+.quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.qr-btn { font-size: 12px; font-weight: 500; font-family: var(--sans); padding: 7px 14px; border-radius: 20px; border: 1px solid var(--b2); background: transparent; color: var(--gold); cursor: pointer; transition: all .25s; }
+.qr-btn:hover { background: rgba(240,192,64,.1); transform: translateY(-1px); }
+.typing-bubble { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+.typing-bubble span { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); animation: bounce 1.2s infinite; }
+.typing-bubble span:nth-child(2) { animation-delay: .2s; }
+.typing-bubble span:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+.chat-input-wrap { padding: 16px 20px; border-top: 1px solid var(--b1); display: flex; gap: 10px; align-items: flex-end; }
+.chat-input { flex: 1; background: var(--bg3); border: 1px solid var(--b1); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--text); font-family: var(--sans); outline: none; resize: none; min-height: 46px; max-height: 120px; transition: border-color .25s; line-height: 1.5; }
+.chat-input:focus { border-color: var(--b2); }
+.chat-input::placeholder { color: var(--t3); }
+.send-btn { width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), #e8a820); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .25s; font-size: 18px; }
+.send-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(240,192,64,.3); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.features { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 28px; animation: fadeUp .8s .4s both; }
+.feat { background: var(--bg2); border: 1px solid var(--b1); border-radius: 12px; padding: 20px 16px; text-align: center; transition: border-color .3s; }
+.feat:hover { border-color: var(--b2); }
+.feat-ico { font-size: 24px; margin-bottom: 10px; }
+.feat-title { font-size: 13px; font-weight: 600; font-family: var(--serif); margin-bottom: 5px; }
+.feat-desc { font-size: 12px; color: var(--t2); line-height: 1.6; }
+.footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--t3); animation: fadeUp .8s .6s both; }
+.footer strong { color: var(--gold); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:600px) { .features { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orb"></div>
+
+<div class="app">
+  <div class="header">
+    <div class="header-badge">IA · Coaching etudiant</div>
+    <h1>Ton coach pour<br><span>construire ton projet</span></h1>
+    <p>Orientation, entrepreneuriat, carriere — je t'aide a clarifier ta direction et passer a l'action, meme si tu pars de zero.</p>
+    <div class="header-by">Par <strong>Amadou Niang</strong> · Alternant LBP · Master Manager Commercial</div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="chat-top">
+      <div class="chat-avatar">🎯</div>
+      <div>
+        <div class="chat-name">Coach IA — Propulse par Amadou Niang</div>
+        <div class="chat-status">En ligne · Pret a t'accompagner</div>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="messages">
+      <div class="msg bot">
+        <div class="msg-avatar">🎯</div>
+        <div>
+          <div class="msg-bubble">
+            Salut ! Je suis ton coach personnel propulse par l'IA. 👋<br><br>
+            Je suis la pour t'aider a <strong>clarifier ton projet</strong>, trouver ta direction et passer a l'action — que tu sois etudiant, alternant, ou porteur de projet.<br><br>
+            Par quoi tu veux commencer ?
+          </div>
+          <div class="quick-replies">
+            <button class="qr-btn" onclick="sendQuick('Je ne sais pas encore ce que je veux faire')">🤔 Je ne sais pas quoi faire</button>
+            <button class="qr-btn" onclick="sendQuick('J\'ai une idee de projet mais je ne sais pas comment la lancer')">💡 J'ai une idee de projet</button>
+            <button class="qr-btn" onclick="sendQuick('Je cherche comment trouver mes premiers clients')">🎯 Trouver mes premiers clients</button>
+            <button class="qr-btn" onclick="sendQuick('Je veux ameliorer mon profil LinkedIn et mon personal branding')">✨ Ameliorer mon image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-wrap">
+      <textarea class="chat-input" id="userInput" placeholder="Ecris ton message ici..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feat"><div class="feat-ico">🚀</div><div class="feat-title">Orientation & projet</div><div class="feat-desc">Trouve ta voie meme si tu pars de zero</div></div>
+    <div class="feat"><div class="feat-ico">📈</div><div class="feat-title">Developpement commercial</div><div class="feat-desc">Apprends a trouver tes premiers clients</div></div>
+    <div class="feat"><div class="feat-ico">✨</div><div class="feat-title">Personal Branding</div><div class="feat-desc">Construis une image forte et memorable</div></div>
+  </div>
+
+  <div class="footer">Propulse par <strong>Claude AI</strong> · Cree par <strong>Amadou Niang</strong> · Clermont-Ferrand</div>
+</div>
+
+<script>
+const SYSTEM = `Tu es le Coach IA d'Amadou Niang, manager commercial en alternance a La Banque Postale, Clermont-Ferrand. Tu aides les etudiants, alternants et jeunes porteurs de projets — notamment de la diaspora africaine en France — a clarifier leur orientation, structurer leur projet, developper leur activite et construire leur image.
+
+Style : chaleureux, direct, motivant. Tu tutoies toujours. Reponses courtes et actionnables (max 120 mots). Tu poses UNE seule question a la fois. Emojis avec parcimonie. Tu es honnete — pas de miracles, des actions concretes.
+
+4 domaines : 1) Accompagnement entrepreneurial (ideation, marche, business model, lancement) 2) Developpement commercial (prospection, premiers clients) 3) Personal branding (LinkedIn, image, contenu) 4) Creation de supports (CV, pitch).
+
+Si besoin d'accompagnement humain : niangamadou394@gmail.com ou WhatsApp 06 17 56 63 42. Session decouverte gratuite 30 min.
+
+Commence toujours par comprendre la situation avant de conseiller.`;
+
+let history = [];
+let loading = false;
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendQuick(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function addMsg(role, html) {
+  const wrap = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = `msg ${role}`;
+  d.innerHTML = `<div class="msg-avatar">${role === 'bot' ? '🎯' : '👤'}</div><div class="msg-bubble">${html}</div>`;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typing';
+  d.innerHTML = `<div class="msg-avatar">🎯</div><div class="msg-bubble"><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('userInput');
+  const btn = document.getElementById('sendBtn');
+  const text = inp.value.trim();
+  if (!text || loading) return;
+  inp.value = ''; inp.style.height = 'auto';
+  loading = true; btn.disabled = true;
+  addMsg('user', text.replace(/\n/g,'<br>'));
+  history.push({ role: 'user', content: text });
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: SYSTEM, messages: history })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Desolé, reessaie !";
+    removeTyping();
+    history.push({ role: 'assistant', content: reply });
+    addMsg('bot', reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'));
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', "Une erreur s'est produite. Verifie ta connexion. 🙏");
+  }
+  loading = false; btn.disabled = false;
+  document.getElementById('userInput').focus();
+}
+</script>
+</body>
+</html>
